@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARYA.LOCK — Arsip Hak Cipta &amp; Lisensi Karya Kreatif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --paper: #F6F4EF;
+      --paper-alt: #EDEAE2;
+      --surface: #FFFFFF;
+      --ink: #161615;
+      --ink-soft: #57554F;
+      --rule: #D8D3C8;
+      --rule-strong: #161615;
+      --stamp: #C84B28;
+      --stamp-hover: #A93B1D;
+      --forest: #1E5631;
+      --forest-bg: #E7F1EA;
+      --amber-bg: #FDF3E1;
+      --amber-ink: #8C5308;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .serif {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    /* Top Masthead */
+    .masthead {
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .masthead-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .wordmark-title {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .wordmark-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border: 1px solid var(--rule-strong);
+      text-transform: uppercase;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      padding: 7px 12px;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9E9A90;
+    }
+
+    .dot.online {
+      background: var(--forest);
+    }
+
+    /* Buttons */
+    button {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 16px;
+      border: 1px solid var(--rule-strong);
+      background: var(--ink);
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #2E2E2B;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.btn-stamp {
+      background: var(--stamp);
+      border-color: var(--stamp);
+      color: #FFFFFF;
+    }
+
+    button.btn-stamp:hover:not(:disabled) {
+      background: var(--stamp-hover);
+      border-color: var(--stamp-hover);
+    }
+
+    button.btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--rule-strong);
+    }
+
+    button.btn-outline:hover:not(:disabled) {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    button.btn-ghost {
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+    }
+
+    button.btn-ghost:hover:not(:disabled) {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* Editorial Hero Banner */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 32px;
+      padding: 40px 0 32px;
+      border-bottom: 1px solid var(--rule-strong);
+      align-items: end;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    .hero-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--stamp);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+      line-height: 1.05;
+      margin: 0 0 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--stamp);
+    }
+
+    .hero-lead {
+      color: var(--ink-soft);
+      max-width: 62ch;
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .hero-ledger {
+      border-left: 1px solid var(--rule);
+      padding-left: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-ledger {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--rule);
+        padding-top: 18px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .ledger-item .k {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .ledger-item .v {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    /* Config Drawer */
+    .config-bar {
+      margin-top: 20px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+    }
+
+    .config-head {
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      background: var(--paper-alt);
+    }
+
+    .config-head span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .config-body {
+      padding: 18px;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .config-body.hidden {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .config-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Workspace Tabs */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-top: 32px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      color: var(--ink-soft);
+      padding: 13px 22px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: var(--paper-alt);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .panel {
+      display: none;
+      padding-top: 28px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--stamp);
+      box-shadow: 0 0 0 2px rgba(200, 75, 40, 0.14);
+    }
+
+    /* Gallery Grid */
+    .gallery-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      padding: 6px 12px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .work-card {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .work-preview {
+      height: 210px;
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .work-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .work-preview-fallback {
+      text-align: center;
+      padding: 20px;
+      color: var(--ink-soft);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    .stamp-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      padding: 4px 8px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      text-transform: uppercase;
+    }
+
+    .stamp-tag.closed {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border-color: var(--amber-ink);
+    }
+
+    .stamp-tag.open {
+      background: var(--forest-bg);
+      color: var(--forest);
+      border-color: var(--forest);
+    }
+
+    .work-body {
+      padding: 18px;
+    }
+
+    .work-id-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .work-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.55rem;
+      line-height: 1.15;
+      margin: 0 0 10px;
+    }
+
+    .work-meta {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      display: grid;
+      gap: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .work-meta a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .owned-strip {
+      margin-top: 10px;
+      padding: 6px 10px;
+      background: var(--forest-bg);
+      color: var(--forest);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      border: 1px solid var(--forest);
+    }
+
+    .work-footer {
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .tier-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .tier-btn .t-name {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .tier-btn .t-price {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Two Column Publish Layout */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box-card {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      padding: 24px;
+    }
+
+    .box-card h2 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.75rem;
+      margin: 0 0 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-top: 14px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1px dashed var(--rule-strong);
+      background: var(--paper);
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .dropzone:hover {
+      background: var(--paper-alt);
+    }
+
+    .dropzone input {
+      display: none;
+    }
+
+    /* Royalty & Audit Ledger */
+    .royalty-card {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 24px;
+      border: 1px solid var(--ink);
+    }
+
+    .royalty-card .k {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: #B8B4A8;
+    }
+
+    .royalty-card .big-num {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 2.7rem;
+      line-height: 1.1;
+      margin: 8px 0 16px;
+    }
+
+    .activity-feed {
+      margin-top: 18px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .feed-row {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--rule);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.77rem;
+      line-height: 1.45;
+    }
+
+    .feed-row:last-child {
+      border-bottom: none;
+    }
+
+    .feed-time {
+      color: var(--stamp);
+      margin-right: 6px;
+    }
+
+    /* Toast Notification */
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 380px;
+    }
+
+    .toast {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-left: 4px solid var(--stamp);
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a href="#" class="wordmark">
+        <span class="wordmark-title">KARYA.LOCK</span>
+        <span class="wordmark-tag">Sepolia Registry</span>
+      </a>
+
+      <div class="nav-controls">
+        <span class="status-chip">
+          <span id="netDot" class="dot"></span>
+          <span id="networkLabel">Offline</span>
+        </span>
+        <span id="walletLabel" class="status-chip">Belum terhubung</span>
+        <button id="connectBtn" class="btn-stamp">Hubungkan MetaMask</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Editorial Hero -->
+    <section class="hero">
+      <div>
+        <div class="hero-kicker">Protokol Pencatatan Hak Cipta &amp; Lisensi Terdesentralisasi</div>
+        <h1>Kunci bukti cipta karyamu, alirkan <em>royalti</em> tanpa perantara.</h1>
+        <p class="hero-lead">
+          Setiap berkas yang didaftarkan di-pin ke IPFS, dicatat stempel waktunya di jaringan Ethereum Sepolia, dan
+          diterbitkan sebagai sertifikat kepemilikan ERC-721 (<span class="mono">KLOCK</span>). Pembeli dapat memperoleh
+          lisensi Personal maupun Commercial secara langsung.
+        </p>
+      </div>
+
+      <div class="hero-ledger">
+        <div class="ledger-item">
+          <div class="k">Karya Tercatat</div>
+          <div id="statArtworks" class="v">00</div>
+        </div>
+        <div class="ledger-item">
+          <div class="k">Lisensi Terbit</div>
+          <div id="statLicenses" class="v">00</div>
+        </div>
+        <div class="ledger-item">
+          <div class="k">Royalti Anda / Fee</div>
+          <div id="statRoyalty" class="v">0.0000 ETH <span id="statFee"
+              style="font-size:0.78rem; font-weight:500; color:var(--ink-soft);">(2.5%)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Connection Settings -->
+    <section class="config-bar">
+      <div id="configToggle" class="config-head">
+        <span>KONFIGURASI KONTRAK SEPOLIA &amp; PINATA IPFS <span id="configStatusBadge"
+            style="color:var(--stamp); margin-left:8px;">[Perlu Diisi]</span></span>
+        <span id="configToggleIcon">Tutup &uarr;</span>
+      </div>
+      <div id="configBody" class="config-body">
+        <div>
+          <label for="contractAddressInput">Alamat Smart Contract (Sepolia)</label>
+          <input id="contractAddressInput" class="mono" type="text"
+            placeholder="0x0000000000000000000000000000000000000000" />
+        </div>
+        <div>
+          <label for="pinataJwtInput">Pinata API JWT (Untuk Unggah Berkas IPFS)</label>
+          <input id="pinataJwtInput" class="mono" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="saveSyncBtn" class="btn-outline">Simpan &amp; Muat</button>
+          <a id="etherscanLink" href="https://sepolia.etherscan.io" target="_blank"
+            style="display:inline-flex; align-items:center; padding:0 10px; font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--ink);">Etherscan
+            &nearr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="galleryPanel">01. Katalog Karya &amp; Lisensi</button>
+      <button class="tab-btn" data-tab="publishPanel">02. Daftarkan Karya Baru</button>
+      <button class="tab-btn" data-tab="studioPanel">03. Vault Royalti &amp; Verifikasi</button>
+    </nav>
+
+    <!-- TAB 1: GALLERY -->
+    <section id="galleryPanel" class="panel active">
+      <div class="gallery-toolbar">
+        <div class="filter-pills" id="categoryFilters">
+          <button type="button" class="filter-pill active" data-cat="ALL">Semua Kategori</button>
+          <button type="button" class="filter-pill" data-cat="Illustration & Poster">Illustration &amp; Poster</button>
+          <button type="button" class="filter-pill" data-cat="UI/UX Design System">UI/UX Design System</button>
+          <button type="button" class="filter-pill" data-cat="3D & Motion Graphic">3D &amp; Motion Graphic</button>
+          <button type="button" class="filter-pill" data-cat="Audio & Music Stem">Audio &amp; Music Stem</button>
+        </div>
+        <button id="refreshBtn" class="btn-ghost">Segarkan Katalog</button>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid">
+        <div
+          style="grid-column: 1 / -1; padding: 48px 20px; text-align: center; border: 1px dashed var(--rule); color: var(--ink-soft);">
+          Masukkan <strong>Contract Address Sepolia</strong> pada panel konfigurasi di atas, lalu klik <strong>Simpan
+            &amp; Muat</strong> untuk menampilkan karya terdaftar.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PUBLISH ARTWORK -->
+    <section id="publishPanel" class="panel">
+      <div class="split-layout">
+        <div class="box-card">
+          <h2>Registrasi Karya Orisinal</h2>
+          <p style="margin:0; color:var(--ink-soft); font-size:0.88rem;">
+            Berkas diunggah ke IPFS terlebih dahulu, lalu hash CID dikunci ke blockchain beserta pencetakan token
+            sertifikat ERC-721 ke dompet Anda.
+          </p>
+
+          <div class="form-grid">
+            <div>
+              <label for="titleInput">Judul Karya</label>
+              <input id="titleInput" type="text" placeholder="Contoh: Seri Tipografi Nusantara Vol. 1" />
+            </div>
+            <div>
+              <label for="categoryInput">Kategori</label>
+              <select id="categoryInput">
+                <option value="Illustration & Poster">Illustration &amp; Poster</option>
+                <option value="UI/UX Design System">UI/UX Design System</option>
+                <option value="3D & Motion Graphic">3D &amp; Motion Graphic</option>
+                <option value="Audio & Music Stem">Audio &amp; Music Stem</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="descInput">Catatan Lisensi &amp; Deskripsi</label>
+            <textarea id="descInput" rows="2" placeholder="Jelaskan detail karya atau batasan penggunaan..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>Berkas Master Karya</label>
+            <label class="dropzone" for="fileInput">
+              <div id="fileChosenText" style="font-weight:600;">Klik untuk memilih berkas (PNG, JPG, SVG, PDF, ZIP, MP3)
+              </div>
+              <div style="font-size:0.78rem; color:var(--ink-soft); margin-top:4px;">Akan disimpan permanen melalui
+                Pinata IPFS Gateway</div>
+              <input id="fileInput" type="file" />
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label for="personalPriceInput">Tarif Lisensi Personal (ETH)</label>
+              <input id="personalPriceInput" class="mono" type="number" step="0.0001" value="0.001" />
+            </div>
+            <div>
+              <label for="commercialPriceInput">Tarif Lisensi Commercial (ETH)</label>
+              <input id="commercialPriceInput" class="mono" type="number" step="0.0001" value="0.003" />
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <button id="registerBtn" class="btn-stamp" style="width:100%; padding:13px;">
+              Unggah ke IPFS &amp; Kunci Karya di Sepolia
+            </button>
+          </div>
+        </div>
+
+        <div class="box-card" style="background: var(--paper-alt);">
+          <h2>Alur Pencatatan On-Chain</h2>
+          <ol
+            style="padding-left:18px; color:var(--ink-soft); font-size:0.88rem; display:grid; gap:10px; margin:12px 0 0;">
+            <li><strong>Pinning Media:</strong> Berkas diunggah ke jaringan IPFS menghasilkan <span class="mono">File
+                CID</span> unik berbasis konten.</li>
+            <li><strong>Metadata Sertifikat:</strong> Sistem menyusun JSON standar ERC-721 berisi atribut kreator dan
+              menyimpannya ke IPFS.</li>
+            <li><strong>Pencatatan Kontrak:</strong> Fungsi <span class="mono">registerArtwork()</span> menyimpan
+              stempel waktu blok dan mencetak token <span class="mono">KLOCK</span> ke alamat MetaMask Anda.</li>
+            <li><strong>Pembagian Otomatis:</strong> Setiap pembelian lisensi langsung menambah saldo royalti Anda
+              (dipotong biaya operasional protokol 2.5%).</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROYALTY VAULT & AUDIT -->
+    <section id="studioPanel" class="panel">
+      <div class="split-layout">
+        <div>
+          <div class="royalty-card">
+            <div class="k">Saldo Royalti Tertunda (Smart Contract Vault)</div>
+            <div id="vaultBalanceBig" class="big-num">0.0000 ETH</div>
+            <p style="margin:0 0 18px; font-size:0.84rem; color:#C9C5B9;">
+              Penarikan menggunakan pola <em>Checks-Effects-Interactions</em> dan pelindung <em>nonReentrant</em> untuk
+              menjamin keamanan transfer ke dompet MetaMask Anda.
+            </p>
+            <button id="claimBtn" class="btn-stamp">Tarik Seluruh Royalti ke Wallet</button>
+          </div>
+
+          <div class="box-card" style="margin-top:20px;">
+            <h2>Cek Keabsahan Lisensi Wallet</h2>
+            <p style="margin:0 0 14px; font-size:0.86rem; color:var(--ink-soft);">
+              Verifikasi apakah alamat wallet aktif memiliki hak lisensi Personal atau Commercial atas ID karya tertentu
+              langsung dari state blockchain.
+            </p>
+            <div style="display:flex; gap:10px;">
+              <input id="verifyArtworkIdInput" class="mono" type="number" min="1"
+                placeholder="Masukkan ID Karya (misal: 1)" />
+              <button id="verifyBtn" class="btn-outline" style="white-space:nowrap;">Cek Status</button>
+            </div>
+            <div id="verifyResultBox"
+              style="margin-top:12px; font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:var(--ink-soft);">
+            </div>
+          </div>
+        </div>
+
+        <div class="box-card">
+          <h2>Catatan Aktivitas Transaksi</h2>
+          <p style="margin:0; font-size:0.84rem; color:var(--ink-soft);">Riwayat interaksi MetaMask, unggahan IPFS, dan
+            konfirmasi blok Sepolia pada sesi ini.</p>
+          <div id="activityFeed" class="activity-feed">
+            <div class="feed-row"><span class="feed-time">[INIT]</span>Menunggu koneksi wallet dan alamat kontrak
+              Sepolia.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    const SEPOLIA_CHAIN_ID = "0xaa36a7"; // 11155111
+    const ABI = [
+      "function artworkCount() external view returns (uint256)",
+      "function licenseCount() external view returns (uint256)",
+      "function platformFeeBps() external view returns (uint256)",
+      "function pendingRoyalties(address) external view returns (uint256)",
+      "function hasPersonalLicense(address, uint256) external view returns (bool)",
+      "function hasCommercialLicense(address, uint256) external view returns (bool)",
+      "function registerArtwork(string _title, string _category, string _ipfsCid, string _metadataCid, uint256 _personalPriceWei, uint256 _commercialPriceWei) external returns (uint256)",
+      "function setLicensingStatus(uint256 _artworkId, bool _isOpen) external",
+      "function purchaseLicense(uint256 _artworkId, uint8 _tier) external payable returns (uint256)",
+      "function claimRoyalty() external",
+      "function getArtwork(uint256 _artworkId) external view returns (tuple(uint256 id, address creator, string title, string category, string ipfsCid, string metadataCid, uint256 personalPriceWei, uint256 commercialPriceWei, uint256 createdAt, uint256 totalLicensesSold, bool isLicensingOpen))",
+      "function getAllArtworkIds() external view returns (uint256[])"
+    ];
+
+    let provider, signer, currentAccount;
+    let cachedArtworks = [];
+    let selectedCategory = "ALL";
+
+    // Restore saved settings in sessionStorage
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedAddr = sessionStorage.getItem("klock_contract");
+      const savedJwt = sessionStorage.getItem("klock_pinata");
+      if (savedAddr) document.getElementById("contractAddressInput").value = savedAddr;
+      if (savedJwt) document.getElementById("pinataJwtInput").value = savedJwt;
+      updateConfigBadge();
+    });
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 4800);
+    }
+
+    function addFeed(msg) {
+      const feed = document.getElementById("activityFeed");
+      const row = document.createElement("div");
+      row.className = "feed-row";
+      const time = new Date().toLocaleTimeString("id-ID", { hour12: false });
+      row.innerHTML = `<span class="feed-time">[${time}]</span>${msg}`;
+      feed.prepend(row);
+    }
+
+    function updateConfigBadge() {
+      const addr = document.getElementById("contractAddressInput").value.trim();
+      const badge = document.getElementById("configStatusBadge");
+      if (ethers.isAddress(addr)) {
+        badge.textContent = `[Terkonfigurasi: ${addr.slice(0, 6)}...${addr.slice(-4)}]`;
+        badge.style.color = "var(--forest)";
+      } else {
+        badge.textContent = "[Perlu Diisi]";
+        badge.style.color = "var(--stamp)";
+      }
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Config drawer toggle
+    document.getElementById("configToggle").addEventListener("click", () => {
+      const body = document.getElementById("configBody");
+      const icon = document.getElementById("configToggleIcon");
+      const hidden = body.classList.toggle("hidden");
+      icon.innerHTML = hidden ? "Buka &darr;" : "Tutup &uarr;";
+    });
+
+    // File input label update
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      document.getElementById("fileChosenText").textContent = file
+        ? `Berkas dipilih: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`
+        : "Klik untuk memilih berkas (PNG, JPG, SVG, PDF, ZIP, MP3)";
+    });
+
+    // Category filter pills
+    document.querySelectorAll(".filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        selectedCategory = pill.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    function getContract(needsSigner = false) {
+      const addr = document.getElementById("contractAddressInput").value.trim();
+      if (!ethers.isAddress(addr)) {
+        throw new Error("Alamat Smart Contract Sepolia tidak valid.");
+      }
+      document.getElementById("etherscanLink").href = `https://sepolia.etherscan.io/address/${addr}`;
+      return new ethers.Contract(addr, ABI, needsSigner ? signer : provider);
+    }
+
+    async function connectMetaMask() {
+      if (!window.ethereum) {
+        showToast("MetaMask tidak terdeteksi di browser.");
+        return;
+      }
+      try {
+        provider = new ethers.BrowserProvider(window.ethereum);
+        const accounts = await provider.send("eth_requestAccounts", []);
+        currentAccount = accounts[0];
+        signer = await provider.getSigner();
+
+        const chainId = await window.ethereum.request({ method: "eth_chainId" });
+        if (chainId !== SEPOLIA_CHAIN_ID) {
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: SEPOLIA_CHAIN_ID }]
+          });
+        }
+
+        document.getElementById("netDot").classList.add("online");
+        document.getElementById("networkLabel").textContent = "Sepolia Testnet";
+        document.getElementById("walletLabel").textContent =
+          `${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`;
+        document.getElementById("connectBtn").textContent = "Tersambung";
+
+        addFeed(`Wallet terhubung: ${currentAccount}`);
+        showToast("MetaMask berhasil terhubung ke Sepolia.");
+        await syncAll();
+      } catch (err) {
+        showToast(err.shortMessage || err.message);
+      }
+    }
+
+    async function uploadToPinata(file, title, category, description) {
+      const jwt = document.getElementById("pinataJwtInput").value.trim();
+      if (!jwt) throw new Error("Pinata JWT belum diisi pada panel konfigurasi.");
+
+      const formData = new FormData();
+      formData.append("file", file);
+      addFeed(`Mengunggah "${file.name}" ke Pinata IPFS...`);
+
+      const fileRes = await fetch("https://api.pinata.cloud/pinning/pinFileToIPFS", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${jwt}` },
+        body: formData
+      });
+      const fileJson = await fileRes.json();
+      if (!fileRes.ok || !fileJson.IpfsHash) {
+        throw new Error(fileJson.error || "Gagal mengunggah berkas ke Pinata.");
+      }
+      const fileCid = fileJson.IpfsHash;
+      addFeed(`File ter-pin di IPFS. CID: ${fileCid}`);
+
+      const metadataPayload = {
+        pinataContent: {
+          name: title,
+          description: description || "Karya terdaftar pada KARYA.LOCK Sepolia Registry",
+          image: `ipfs://${fileCid}`,
+          attributes: [
+            { trait_type: "Category", value: category },
+            { trait_type: "Creator", value: currentAccount }
+          ]
+        }
+      };
+
+      const metaRes = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwt}`
+        },
+        body: JSON.stringify(metadataPayload)
+      });
+      const metaJson = await metaRes.json();
+      const metadataCid = metaRes.ok && metaJson.IpfsHash ? metaJson.IpfsHash : "";
+      if (metadataCid) addFeed(`Metadata ERC-721 ter-pin. CID: ${metadataCid}`);
+
+      return { fileCid, metadataCid };
+    }
+
+    async function registerArtwork() {
+      try {
+        if (!signer) await connectMetaMask();
+        const title = document.getElementById("titleInput").value.trim();
+        const category = document.getElementById("categoryInput").value;
+        const description = document.getElementById("descInput").value.trim();
+        const file = document.getElementById("fileInput").files[0];
+        const pEth = document.getElementById("personalPriceInput").value;
+        const cEth = document.getElementById("commercialPriceInput").value;
+
+        if (!title || !file) {
+          showToast("Lengkapi judul karya dan pilih berkas terlebih dahulu.");
+          return;
+        }
+
+        const btn = document.getElementById("registerBtn");
+        btn.disabled = true;
+        btn.textContent = "Memproses IPFS & Transaksi...";
+
+        const { fileCid, metadataCid } = await uploadToPinata(file, title, category, description);
+        const personalWei = ethers.parseEther(String(pEth));
+        const commercialWei = ethers.parseEther(String(cEth));
+
+        const contract = getContract(true);
+        addFeed("Menunggu tanda tangan registerArtwork di MetaMask...");
+        const tx = await contract.registerArtwork(
+          title,
+          category,
+          fileCid,
+          metadataCid,
+          personalWei,
+          commercialWei
+        );
+        addFeed(`Tx terkirim: ${tx.hash}`);
+        showToast("Transaksi dikirim, menunggu konfirmasi blok Sepolia...");
+        await tx.wait();
+
+        addFeed("Karya berhasil dikunci dan token ERC-721 dicetak.");
+        showToast("Karya berhasil terdaftar di Sepolia!");
+
+        document.getElementById("titleInput").value = "";
+        document.getElementById("descInput").value = "";
+        document.getElementById("fileInput").value = "";
+        document.getElementById("fileChosenText").textContent =
+          "Klik untuk memilih berkas (PNG, JPG, SVG, PDF, ZIP, MP3)";
+
+        await syncAll();
+        document.querySelector('[data-tab="galleryPanel"]').click();
+      } catch (err) {
+        addFeed(`Gagal registrasi: ${err.shortMessage || err.message}`);
+        showToast(err.shortMessage || err.message);
+      } finally {
+        const btn = document.getElementById("registerBtn");
+        btn.disabled = false;
+        btn.textContent = "Unggah ke IPFS & Kunci Karya di Sepolia";
+      }
+    }
+
+    async function buyLicense(artworkId, tier, priceWei) {
+      try {
+        if (!signer) await connectMetaMask();
+        const contract = getContract(true);
+        const label = tier === 1 ? "Commercial" : "Personal";
+        addFeed(`Membeli lisensi ${label} untuk Karya #${artworkId}...`);
+        const tx = await contract.purchaseLicense(artworkId, tier, { value: priceWei });
+        showToast(`Konfirmasi pembelian lisensi ${label} dikirim...`);
+        await tx.wait();
+        addFeed(`Lisensi ${label} Karya #${artworkId} aktif (Tx: ${tx.hash}).`);
+        showToast(`Lisensi ${label} berhasil diperoleh!`);
+        await syncAll();
+      } catch (err) {
+        addFeed(`Pembelian gagal: ${err.shortMessage || err.message}`);
+        showToast(err.shortMessage || err.message);
+      }
+    }
+
+    async function toggleLicensing(artworkId, nextState) {
+      try {
+        if (!signer) await connectMetaMask();
+        const contract = getContract(true);
+        const tx = await contract.setLicensingStatus(artworkId, nextState);
+        showToast("Memperbarui status lisensi...");
+        await tx.wait();
+        addFeed(`Status lisensi Karya #${artworkId} diubah menjadi ${nextState ? "Aktif" : "Ditutup"}.`);
+        await syncAll();
+      } catch (err) {
+        showToast(err.shortMessage || err.message);
+      }
+    }
+
+    async function claimRoyalty() {
+      try {
+        if (!signer) await connectMetaMask();
+        const contract = getContract(true);
+        addFeed("Mengajukan penarikan saldo royalti...");
+        const tx = await contract.claimRoyalty();
+        showToast("Menunggu konfirmasi penarikan royalti...");
+        await tx.wait();
+        addFeed(`Royalti berhasil ditransfer (Tx: ${tx.hash}).`);
+        showToast("Royalti berhasil ditarik ke wallet MetaMask!");
+        await syncAll();
+      } catch (err) {
+        addFeed(`Penarikan gagal: ${err.shortMessage || err.message}`);
+        showToast(err.shortMessage || err.message);
+      }
+    }
+
+    async function verifyLicense() {
+      try {
+        if (!provider && window.ethereum) provider = new ethers.BrowserProvider(window.ethereum);
+        if (!currentAccount) await connectMetaMask();
+        const id = Number(document.getElementById("verifyArtworkIdInput").value);
+        if (!id || id < 1) {
+          showToast("Masukkan ID karya yang valid.");
+          return;
+        }
+        const contract = getContract(false);
+        const [pOwned, cOwned] = await Promise.all([
+          contract.hasPersonalLicense(currentAccount, id),
+          contract.hasCommercialLicense(currentAccount, id)
+        ]);
+        const resText = `Karya #${id} | Personal: ${pOwned ? "TERDAFTAR" : "TIDAK ADA"} | Commercial: ${cOwned ? "TERDAFTAR" : "TIDAK ADA"}`;
+        document.getElementById("verifyResultBox").textContent = resText;
+        addFeed(`Verifikasi lisensi: ${resText}`);
+      } catch (err) {
+        showToast(err.shortMessage || err.message);
+      }
+    }
+
+    async function syncAll() {
+      try {
+        const addr = document.getElementById("contractAddressInput").value.trim();
+        const jwt = document.getElementById("pinataJwtInput").value.trim();
+        if (addr) sessionStorage.setItem("klock_contract", addr);
+        if (jwt) sessionStorage.setItem("klock_pinata", jwt);
+        updateConfigBadge();
+
+        if (!provider && window.ethereum) {
+          provider = new ethers.BrowserProvider(window.ethereum);
+        }
+        const contract = getContract(false);
+
+        const [totalArt, totalLic, feeBps, ids] = await Promise.all([
+          contract.artworkCount(),
+          contract.licenseCount(),
+          contract.platformFeeBps(),
+          contract.getAllArtworkIds()
+        ]);
+
+        document.getElementById("statArtworks").textContent = String(totalArt).padStart(2, "0");
+        document.getElementById("statLicenses").textContent = String(totalLic).padStart(2, "0");
+
+        let royaltyStr = "0.0000";
+        if (currentAccount) {
+          const rWei = await contract.pendingRoyalties(currentAccount);
+          royaltyStr = Number(ethers.formatEther(rWei)).toFixed(4);
+        }
+        document.getElementById("statRoyalty").innerHTML =
+          `${royaltyStr} ETH <span style="font-size:0.78rem; font-weight:500; color:var(--ink-soft);">(${Number(feeBps) / 100}%)</span>`;
+        document.getElementById("vaultBalanceBig").textContent = `${royaltyStr} ETH`;
+
+        const items = [];
+        for (const rawId of ids) {
+          const art = await contract.getArtwork(rawId);
+          const idNum = Number(art.id);
+          let ownedPersonal = false;
+          let ownedCommercial = false;
+          if (currentAccount) {
+            [ownedPersonal, ownedCommercial] = await Promise.all([
+              contract.hasPersonalLicense(currentAccount, idNum),
+              contract.hasCommercialLicense(currentAccount, idNum)
+            ]);
+          }
+          items.push({
+            id: idNum,
+            creator: art.creator,
+            title: art.title,
+            category: art.category,
+            ipfsCid: art.ipfsCid,
+            metadataCid: art.metadataCid,
+            personalPriceWei: art.personalPriceWei,
+            commercialPriceWei: art.commercialPriceWei,
+            createdAt: Number(art.createdAt),
+            totalLicensesSold: Number(art.totalLicensesSold),
+            isLicensingOpen: art.isLicensingOpen,
+            ownedPersonal,
+            ownedCommercial
+          });
+        }
+
+        cachedArtworks = items.reverse();
+        renderCatalog();
+        addFeed(`Sinkronisasi selesai (${items.length} karya dimuat).`);
+      } catch (err) {
+        addFeed(`Gagal sinkronisasi: ${err.shortMessage || err.message}`);
+      }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const filtered = selectedCategory === "ALL"
+        ? cachedArtworks
+        : cachedArtworks.filter(a => a.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; padding: 42px 20px; text-align: center; border: 1px dashed var(--rule); color: var(--ink-soft);">Belum ada karya pada kategori ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = "";
+      for (const art of filtered) {
+        const dateStr = new Date(art.createdAt * 1000).toLocaleDateString("id-ID", {
+          day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+        const pEth = ethers.formatEther(art.personalPriceWei);
+        const cEth = ethers.formatEther(art.commercialPriceWei);
+        const isCreator = currentAccount && art.creator.toLowerCase() === currentAccount.toLowerCase();
+        const gatewayUrl = `https://gateway.pinata.cloud/ipfs/${art.ipfsCid}`;
+
+        const ownedLabels = [];
+        if (art.ownedPersonal) ownedLabels.push("Personal");
+        if (art.ownedCommercial) ownedLabels.push("Commercial");
+
+        const card = document.createElement("article");
+        card.className = "work-card";
+        card.innerHTML = `
+          <div>
+            <div class="work-preview">
+              <span class="stamp-tag ${art.isLicensingOpen ? "open" : "closed"}">
+                ${art.isLicensingOpen ? "Lisensi Dibuka" : "Lisensi Ditutup"}
+              </span>
+              <img src="${gatewayUrl}" alt="${art.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div class="work-preview-fallback" style="display:none;">
+                Berkas Arsip IPFS<br/>
+                <span style="font-size:0.72rem;">${art.ipfsCid.slice(0, 18)}...</span>
+              </div>
+            </div>
+
+            <div class="work-body">
+              <div class="work-id-row">
+                <span>KLOCK #${String(art.id).padStart(3, "0")} &bull; ${art.category}</span>
+                <span>${art.totalLicensesSold} terjual</span>
+              </div>
+              <h3 class="work-title">${art.title}</h3>
+
+              <div class="work-meta">
+                <div>Kreator: <span class="mono">${art.creator.slice(0, 6)}...${art.creator.slice(-4)}</span></div>
+                <div>Tercatat: ${dateStr}</div>
+                <div>Arsip: <a href="${gatewayUrl}" target="_blank" class="mono">IPFS CID &nearr;</a>${art.metadataCid ? ` &bull; <a href="https://gateway.pinata.cloud/ipfs/${art.metadataCid}" target="_blank" class="mono">Metadata &nearr;</a>` : ""}</div>
+              </div>
+
+              ${ownedLabels.length > 0 ? `<div class="owned-strip">Lisensi Anda aktif: ${ownedLabels.join(" + ")}</div>` : ""}
+            </div>
+          </div>
+
+          <div class="work-footer">
+            <div class="tier-grid">
+              <button class="btn-outline tier-btn" ${!art.isLicensingOpen ? "disabled" : ""} onclick="buyLicense(${art.id}, 0, '${art.personalPriceWei.toString()}')">
+                <span class="t-name">Personal</span>
+                <span class="t-price">${pEth} ETH</span>
+              </button>
+              <button class="btn-stamp tier-btn" ${!art.isLicensingOpen ? "disabled" : ""} onclick="buyLicense(${art.id}, 1, '${art.commercialPriceWei.toString()}')">
+                <span class="t-name">Commercial</span>
+                <span class="t-price">${cEth} ETH</span>
+              </button>
+            </div>
+            ${isCreator ? `
+              <button class="btn-ghost" style="width:100%; margin-top:8px;" onclick="toggleLicensing(${art.id}, ${!art.isLicensingOpen})">
+                ${art.isLicensingOpen ? "Tutup Penjualan Lisensi" : "Buka Kembali Lisensi"}
+              </button>
+            ` : ""}
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", connectMetaMask);
+    document.getElementById("saveSyncBtn").addEventListener("click", syncAll);
+    document.getElementById("refreshBtn").addEventListener("click", syncAll);
+    document.getElementById("registerBtn").addEventListener("click", registerArtwork);
+    document.getElementById("claimBtn").addEventListener("click", claimRoyalty);
+    document.getElementById("verifyBtn").addEventListener("click", verifyLicense);
+  </script>
+</body>
+
+</html>
